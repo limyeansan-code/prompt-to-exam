@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML 互动测验 Prompt 生成器</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans SC 与 Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+        }
+        /* 自定义滚动条样式 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 118, 110, 0.05);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(15, 118, 110, 0.25);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(15, 118, 110, 0.4);
+        }
+        .highlight-tag {
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-emerald-50/40 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 顶部导航栏 -->
+    <header class="bg-white border-b border-emerald-100 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 flex items-center justify-center text-white shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">HTML 互动测验 Prompt 生成器</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">马来西亚华文独中专属 · 零依赖单文件测验指令定制</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200 px-3 py-1.5 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+                <span>阶段一｜制作测验</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容区 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+
+            <!-- 左侧：表单设置区 (占 5 栏) -->
+            <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7">
+                <h2 class="text-xl font-bold text-slate-900 mb-1">选科目，改成你的课</h2>
+                <p class="text-xs text-slate-500 mb-5">选择预设科目会自动填入示范内容，选「其他」即可自由修改。</p>
+
+                <div class="space-y-4">
+                    <!-- 预设科目下拉菜单 -->
+                    <div>
+                        <select id="presetSelect" onchange="handlePresetChange()"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none transition-all text-slate-800 text-sm font-medium shadow-sm cursor-pointer">
+                            <option value="accounting">资讯科技</option>
+                            <option value="math">数学</option>
+                            <option value="science">科学 / 物理</option>
+                            <option value="chinese">华文</option>
+                            <option value="english">英文</option>
+                            <option value="malay">国文（Bahasa Melayu）</option>
+                            <option value="history">历史</option>
+                            <option value="other">其他（自行填写）</option>
+                        </select>
+                    </div>
+
+                    <!-- 科目名称 & 年级 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="subjectInput" class="block text-sm font-semibold text-slate-700 mb-1.5">科目名称</label>
+                            <input type="text" id="subjectInput" value="Python" oninput="updatePrompt()"
+                                placeholder="例如：Python"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none transition-all text-slate-800 text-sm shadow-sm">
+                        </div>
+                        <div>
+                            <label for="gradeSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">年级</label>
+                            <select id="gradeSelect" onchange="updatePrompt()"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none transition-all text-slate-800 text-sm shadow-sm cursor-pointer">
+                                <option value="初一">初一</option>
+                                <option value="初二">初二</option>
+                                <option value="初三">初三</option>
+                                <option value="高一" selected>高一</option>
+                                <option value="高二">高二</option>
+                                <option value="高三">高三</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 单元 -->
+                    <div>
+                        <label for="unitInput" class="block text-sm font-semibold text-slate-700 mb-1.5">单元</label>
+                        <input type="text" id="unitInput" value="for loop" oninput="updatePrompt()"
+                            placeholder="例如：While loop"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none transition-all text-slate-800 text-sm shadow-sm">
+                    </div>
+
+                    <!-- 希望学生学会什么？ -->
+                    <div>
+                        <label for="goalInput" class="block text-sm font-semibold text-slate-700 mb-1.5">希望学会什么？</label>
+                        <input type="text" id="goalInput" value="如何写Python" oninput="updatePrompt()"
+                            placeholder="例如：用资产与负债求权益"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none transition-all text-slate-800 text-sm shadow-sm">
+                    </div>
+
+                    <!-- 题数 & 难度 -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="countInput" class="block text-sm font-semibold text-slate-700 mb-1.5">题数</label>
+                            <input type="number" id="countInput" value="5" min="1" max="50" oninput="updatePrompt()"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none transition-all text-slate-800 text-sm shadow-sm">
+                        </div>
+                        <div>
+                            <label for="difficultySelect" class="block text-sm font-semibold text-slate-700 mb-1.5">难度</label>
+                            <select id="difficultySelect" onchange="updatePrompt()"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none transition-all text-slate-800 text-sm shadow-sm cursor-pointer">
+                                <option value="基础" selected>基础</option>
+                                <option value="中等">中等</option>
+                                <option value="进阶">进阶</option>
+                                <option value="综合挑战">综合挑战</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 说明语言 (附加贴心选项) -->
+                    <div>
+                        <label for="langSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">测验说明语言</label>
+                        <select id="langSelect" onchange="updatePrompt()"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none transition-all text-slate-800 text-sm shadow-sm cursor-pointer">
+                            <option value="简体中文" selected>简体中文</option>
+                            <option value="繁体中文">繁体中文</option>
+                        </select>
+                    </div>
+
+                    <p class="text-xs text-slate-500 pt-1">
+                        找不到科目？选「其他」后填写科目名称、单元与目标。
+                    </p>
+                </div>
+            </section>
+
+            <!-- 右侧：阶段一 Prompt 预览与复制区 (占 7 栏) -->
+            <section class="lg:col-span-7 bg-emerald-50/90 rounded-2xl shadow-sm border border-emerald-200/80 p-6 sm:p-7 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h2 class="text-xl font-bold text-teal-950">阶段一｜制作 HTML 互动测验</h2>
+                    <span class="text-xs font-medium text-teal-700 bg-white/80 border border-teal-200 px-2.5 py-1 rounded-lg">
+                        自动同步左侧设置
+                    </span>
+                </div>
+
+                <!-- 预览文本框 -->
+                <div class="bg-white rounded-xl border border-teal-200/80 shadow-inner p-5 sm:p-6 mb-5 max-h-[420px] overflow-y-auto custom-scrollbar">
+                    <div id="promptPreview" class="text-slate-700 text-sm sm:text-[15px] leading-relaxed whitespace-pre-wrap"></div>
+                </div>
+
+                <!-- 复制按钮与说明 -->
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <button id="copyBtn" onclick="copyPrompt()"
+                        class="flex items-center space-x-2 bg-teal-800 hover:bg-teal-700 active:bg-teal-900 text-white px-6 py-3 rounded-xl text-sm font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer">
+                        <svg id="copyIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        <span id="copyText">复制阶段一提示词</span>
+                    </button>
+
+                    <div class="flex items-center space-x-2 text-xs">
+                        <span class="text-slate-500">粘贴至：</span>
+                        <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer"
+                            class="bg-white hover:bg-teal-50 text-teal-800 border border-teal-200 px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center">
+                            Gemini
+                            <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </a>
+                        <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"
+                            class="bg-white hover:bg-teal-50 text-teal-800 border border-teal-200 px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center">
+                            ChatGPT
+                            <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <p class="text-xs text-slate-600 mt-4 leading-relaxed">
+                    贴给 ChatGPT 或 Gemini，下载并开启 <code class="bg-white px-1.5 py-0.5 rounded border border-teal-200 text-teal-800">quiz.html</code>。先试玩、修改到满意，再进入阶段二。
+                </p>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- 复制成功的 Toast 提示框 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-teal-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center space-x-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-4 z-50">
+        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span class="text-sm font-medium">已复制！可直接粘贴到 Gemini 或 ChatGPT</span>
+    </div>
+
+    <script>
+        // 预设科目数据
+        const PRESETS = {
+            accounting: { subject: '簿记与会计', grade: '高一', unit: '会计恒等式', goal: '用资产与负债求权益', count: '5', difficulty: '基础' },
+            math: { subject: '数学', grade: '初二', unit: '一元一次方程', goal: '解应用题并找出未知数', count: '5', difficulty: '基础' },
+            science: { subject: '科学', grade: '初一', unit: '密度的计算', goal: '运用质量与体积求密度', count: '5', difficulty: '基础' },
+            chinese: { subject: '华文', grade: '高一', unit: '修辞手法辨析', goal: '分辨比喻、拟人、夸张与排比', count: '5', difficulty: '基础' },
+            english: { subject: '英文', grade: '初三', unit: 'Present Perfect Tense', goal: '正确分辨 since 与 for 的用法', count: '5', difficulty: '基础' },
+            malay: { subject: '国文', grade: '高一', unit: 'Imbuhan', goal: '正确使用前缀与后缀词', count: '5', difficulty: '基础' },
+            history: { subject: '历史', grade: '初二', unit: '马来亚联合邦成立', goal: '理解关键年份与历史事件因果', count: '5', difficulty: '基础' },
+            other: { subject: '', grade: '高一', unit: '', goal: '', count: '5', difficulty: '基础' }
+        };
+
+        // 防止 XSS 转义函数
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 切换预设科目
+        function handlePresetChange() {
+            const key = document.getElementById('presetSelect').value;
+            const data = PRESETS[key];
+            if (!data) return;
+
+            document.getElementById('subjectInput').value = data.subject;
+            document.getElementById('gradeSelect').value = data.grade;
+            document.getElementById('unitInput').value = data.unit;
+            document.getElementById('goalInput').value = data.goal;
+            document.getElementById('countInput').value = data.count;
+            document.getElementById('difficultySelect').value = data.difficulty;
+
+            if (key === 'other') {
+                document.getElementById('subjectInput').focus();
+            }
+            updatePrompt();
+        }
+
+        // 获取表单值
+        function getFormValues() {
+            return {
+                subject: document.getElementById('subjectInput').value.trim() || '【科目名称】',
+                grade: document.getElementById('gradeSelect').value,
+                unit: document.getElementById('unitInput').value.trim() || '【单元名称】',
+                goal: document.getElementById('goalInput').value.trim() || '【学习目标】',
+                count: document.getElementById('countInput').value.trim() || '5',
+                difficulty: document.getElementById('difficultySelect').value,
+                lang: document.getElementById('langSelect').value
+            };
+        }
+
+        // 生成纯文本 Prompt (供复制使用)
+        function generatePlainPrompt() {
+            const v = getFormValues();
+            return `请为马来西亚华文独中「${v.grade}」的「${v.subject}」课制作一份可以直接玩的 HTML 互动测验。
+单元：${v.unit}。学习目标：${v.goal}。
+共 ${v.count} 题，难度为「${v.difficulty}」。每题四选一，只有一个正解。各题等分，总分 100，四舍五入至整数。用${v.lang}说明，语文科可用该科语言出题。采用马来西亚校园情境，金额用令吉（RM）。
+
+请设计适合手机和电脑的画面。先填班级与学生代号，再开始答题。显示进度，漏答时指出题号，交卷后显示分数、错题、正解与解析，并可重新挑战。
+
+题目集中在可修改的题库阵列。请先核对答案与解析，将 HTML、CSS、JavaScript 全部写在同一个 quiz.html，不依赖外部档案，不连网、不上传资料。先不要加入 GAS 或 Google Sheets。请提供可下载的完整档案，若无法提供，就输出单一完整 HTML 程式码区块，说明如何存档试玩。`;
+        }
+
+        // 更新右侧预览画面 (带高亮标签)
+        function updatePrompt() {
+            const v = getFormValues();
+            const tag = (text) => `<span class="bg-teal-100 text-teal-900 font-semibold px-1.5 py-0.5 rounded highlight-tag">${escapeHtml(text)}</span>`;
+
+            const html = `请为马来西亚华文独中「${tag(v.grade)}」的「${tag(v.subject)}」课制作一份可以直接玩的 HTML 互动测验。
+单元：${tag(v.unit)}。学习目标：${tag(v.goal)}。
+共 ${tag(v.count)} 题，难度为「${tag(v.difficulty)}」。每题四选一，只有一个正解。各题等分，总分 100，四舍五入至整数。用${tag(v.lang)}说明，语文科可用该科语言出题。采用马来西亚校园情境，金额用令吉（RM）。
+
+请设计适合手机和电脑的画面。先填班级与学生代号，再开始答题。显示进度，漏答时指出题号，交卷后显示分数、错题、正解与解析，并可重新挑战。
+
+题目集中在可修改的题库阵列。请先核对答案与解析，将 HTML、CSS、JavaScript 全部写在同一个 quiz.html，不依赖外部档案，不连网、不上传资料。先不要加入 GAS 或 Google Sheets。请提供可下载的完整档案，若无法提供，就输出单一完整 HTML 程式码区块，说明如何存档试玩。`;
+
+            document.getElementById('promptPreview').innerHTML = html;
+        }
+
+        // 复制到剪贴板 (兼容 iFrame)
+        function copyPrompt() {
+            const textArea = document.createElement('textarea');
+            textArea.value = generatePlainPrompt();
+            textArea.style.position = 'fixed';
+            textArea.style.top = '0';
+            textArea.style.left = '0';
+            textArea.style.opacity = '0';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                if (document.execCommand('copy')) {
+                    showToast();
+                    updateCopyButtonState();
+                }
+            } catch (err) {
+                console.error('复制失败:', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // 显示 Toast 提示
+        let toastTimeout;
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 2500);
+        }
+
+        // 按钮反馈动画
+        let btnTimeout;
+        function updateCopyButtonState() {
+            const btn = document.getElementById('copyBtn');
+            const text = document.getElementById('copyText');
+            const icon = document.getElementById('copyIcon');
+
+            btn.classList.remove('bg-teal-800', 'hover:bg-teal-700');
+            btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            text.textContent = '复制成功！';
+            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>';
+
+            clearTimeout(btnTimeout);
+            btnTimeout = setTimeout(() => {
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-teal-800', 'hover:bg-teal-700');
+                text.textContent = '复制阶段一提示词';
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>';
+            }, 2000);
+        }
+
+        // 页面加载后初始化
+        window.onload = function() {
+            updatePrompt();
+        };
+    </script>
+</body>
+</html>
